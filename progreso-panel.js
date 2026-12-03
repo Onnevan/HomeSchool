@@ -22,6 +22,18 @@ function showProgress() {
   setProgressText('math-card-progress', 'Ver temas · ' + done.size + ' de 10 lecciones completadas');
   setProgressText('resume', Number.isInteger(math.lesson) ? 'Continuar Matemáticas →' : 'Abrir Matemáticas →');
 
+  const integers = readProgress('homeschool-mates-enteros-t4-v1');
+  const integerStatus = document.getElementById('integer-topic-progress');
+  if (integerStatus) {
+    const readCount = Object.values(integers.read || {}).filter(Boolean).length;
+    if (Number.isFinite(integers.best)) {
+      integerStatus.textContent = 'Mejor examen: ' + integers.best.toLocaleString('es-ES') + '/10';
+      integerStatus.dataset.complete = String(integers.complete === true);
+    } else {
+      integerStatus.textContent = readCount ? readCount + ' de 7 apartados repasados' : 'Empezar';
+    }
+  }
+
   const homework = readProgress('homeschool-deberes-divisibilidad-v1');
   const completed = new Set(Array.isArray(homework.completed) ? homework.completed.filter(id => typeof id === 'string' && /^[0-3]-[0-4]$/.test(id)) : []);
   setProgressText('homework-progress', completed.size + ' de 20 ejercicios resueltos · Deberes');
