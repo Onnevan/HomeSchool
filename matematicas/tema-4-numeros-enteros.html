@@ -74,7 +74,7 @@ let examAt=0,examResponses=[],examFinished=false;
 function esc(v){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function answersFor(q){return q.type==="s"?q.parts:[{label:"Escribe el resultado",a:q.a,why:q.why}]}
 function cleanNumber(v){return String(v).trim().replace(/[−–—﹣－]/g,"-").replace(/＋/g,"+").replace(/\s/g,"").replace(",",".")}
-function equalValue(a,b){if(a===null||a===undefined||String(a).trim()==="")return false;if(typeof b==="string")return cleanNumber(a).replace(/\+/g,"")===b;const n=cleanNumber(a);return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)&&Number(n)===Number(b)}
+function equalValue(a,b){if(a===null||a===undefined||String(a).trim()==="")return false;if(typeof b==="string")return String(a).trim().replace(/[−–—﹣－]/g,"-").replace(/＋/g,"+").replace(/\s/g,"").replace(/\+/g,"")===b;const n=cleanNumber(a);return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n)&&Number(n)===Number(b)}
 function restartPractice(){const category=Number($("practiceTopic").value);pool=TASKS.filter(x=>category===-1||x.t===category);px=0;pi=0;pClean=true;pHits=0;pLocked=false;showPractice()}
 function header(i,total,title){return '<div class="meta"><span>'+title+' · '+(i+1)+' de '+total+'</span><span>'+Math.round(i/total*100)+' %</span></div><div class="progress"><div style="width:'+(i/total*100)+'%"></div></div>'}
 function fieldHtml(q,p,i){const isText=q.type==="t";return '<label class="exercise-label" for="exerciseInput'+i+'">'+esc(p.label)+'</label><input id="exerciseInput'+i+'" class="exercise-input" type="text" '+(isText?'placeholder="−7, −2, 0, ..."':'placeholder="Ej.: −16"')+' autocomplete="off" spellcheck="false" inputmode="'+(isText?"text":"decimal")+'">'}
