@@ -76,7 +76,7 @@ function answersFor(q){return q.type==="s"?q.parts:[{label:"Escribe el resultado
 function equalValue(a,b){return a!==""&&a!==null&&a!==undefined&&(typeof b==="string"?String(a).replace(/[+−–]/g,ch=>ch==="+"?"":"-").replace(/\s/g,"")===b:Number(a)===Number(b))}
 function restartPractice(){const category=Number($("practiceTopic").value);pool=TASKS.filter(x=>category===-1||x.t===category);px=0;pi=0;pClean=true;pHits=0;pLocked=false;showPractice()}
 function header(i,total,title){return '<div class="meta"><span>'+title+' · '+(i+1)+' de '+total+'</span><span>'+Math.round(i/total*100)+' %</span></div><div class="progress"><div style="width:'+(i/total*100)+'%"></div></div>'}
-function fieldHtml(q,p,i){return '<label class="exercise-label" for="exerciseInput'+i+'">'+esc(p.label)+'</label><input id="exerciseInput'+i+'" class="exercise-input" type="number" step="1" autocomplete="off" inputmode="numeric">'}
+function fieldHtml(q,p,i){const isText=q.type==="t";return '<label class="exercise-label" for="exerciseInput'+i+'">'+esc(p.label)+'</label><input id="exerciseInput'+i+'" class="exercise-input" type="'+(isText?"text":"number")+'" '+(isText?'placeholder="−7, −2, 0, ..."':'step="1"')+' autocomplete="off" inputmode="'+(isText?"text":"numeric")+'">'}
 function choiceHtml(q){return '<div class="exercise-choice">'+q.choices.map((x,j)=>'<button type="button" data-choice="'+j+'">'+esc(x)+'</button>').join("")+'</div>'}
 function showPractice(){
 const el=$("practiceBox");if(px>=pool.length){el.innerHTML='<p class="score">'+pHits+' / '+pool.length+'</p><h3>Práctica terminada</h3><p>Contamos las actividades resueltas sin errores ni revelar la solución. Puedes repetir o elegir otro apartado.</p>';return;}
