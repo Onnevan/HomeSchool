@@ -7,7 +7,7 @@ const DATA=[{"title":"Números positivos y negativos","explain":"Los positivos i
 const KEY="homeschool-mates-enteros-t4-v1";
 const $=id=>document.getElementById(id);
 let saved;try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){saved={}}
-let current=0,pool=[],index=0,hits=0,examPool=DATA.flatMap((t,topic)=>t.questions.map(q=>({...q,topic}))),answers=[],examEnd=false;
+let current=0,pool=[],index=0,hits=0,examPool=DATA.flatMap((t,topic)=>t.questions.map((q,j)=>{const shift=(topic*3+j)%4;const choices=q.choices.slice();const rotated=choices.slice(shift).concat(choices.slice(0,shift));return {...q,choices:rotated,correct:(q.correct-shift+4)%4,topic}})),answers=[],examEnd=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
 function fmt(n){return n>0?"+"+n:String(n).replace("-","−")}
 function view(v){for(const x of ["learn","lab","practice","exam"]){$(x).classList.toggle("hidden",x!==v);$("tab-"+x).setAttribute("aria-selected",String(x===v))}if(v==="learn")lesson();if(v==="practice"&&!pool.length)restartPractice();if(v==="exam")showExam()}
