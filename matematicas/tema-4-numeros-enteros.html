@@ -170,15 +170,104 @@ G("Raíz aproximada","√"+rad,"¿Qué entero queda justo por debajo?",null,k,"P
 return {guided,tasks};
 }
 
+
+function enrichFreshRound(fresh,round){
+const tasks=fresh.tasks;
+const id=t=>tasks.map((v,i)=>[v,i]).filter(([v])=>v.t===t).map(([,i])=>i);
+const pretty=n=>n>0?"+"+n:String(n).replace("-","−");
+const N=(t,q,a,why)=>({t,type:"n",q,a,why});
+const S=(t,q,parts)=>({t,type:"s",q,parts:parts.map(([label,a,why])=>({label,a,why})),why:parts.map(p=>p[2]).join(" ")});
+const C=(t,q,choices,a,why)=>({t,type:"c",q,choices,a,why});
+const T=(t,q,a,why)=>({t,type:"t",q,a,why});
+const shift=round%5;
+let n=round+7;
+const rand=(a,b)=>{n=(Math.imul(n,1103515245)+12345)>>>0;return a+(n%(b-a+1))};
+const a=rand(7,16),b=rand(2,6),c=rand(3,8),d=rand(4,9),e=rand(2,5);
+const banks=[
+[
+N(0,"Una escaladora estaba a "+(a*10)+" m de altura, descendió "+(a*10+b*10)+" m. ¿A qué altura relativa queda?",-b*10,"La nueva posición es "+a*10+" − "+(a*10+b*10)+" = "+pretty(-b*10)+" m."),
+S(0,"En un videojuego empiezas con −"+a+" puntos. Ganas "+(a+b)+" y pierdes "+c+".",[
+["Puntos tras la ganancia",b,"−"+a+" + "+(a+b)+" = "+b+"."],
+["Puntuación final",b-c,b+" − "+c+" = "+pretty(b-c)+"."]]),
+N(0,"En un congelador hay −"+a+" °C y en la cocina +"+b+" °C. ¿Cuál es la DIFERENCIA de temperatura?",a+b,"Desde −"+a+" hasta +"+b+" hay "+(a+b)+" grados."),
+N(0,"Un submarino está a −"+(a*5)+" m. Desciende "+(b*4)+" m. Indica su nueva posición.",-(a*5+b*4),"Baja desde −"+a*5+" otros "+b*4+" metros.")
+],
+[
+N(1,"Dos números opuestos distan "+(2*a)+" unidades entre sí. ¿Cuál es su valor absoluto?",a,"Cada uno está a la mitad de la distancia total respecto del cero."),
+T(1,"Ordena de MENOR a MAYOR, separados por comas: "+pretty(-b)+", "+pretty(a)+", "+pretty(-a)+", 0, "+pretty(b)+".",[-a,-b,0,b,a].join(","),"Los negativos van primero, después cero y finalmente los positivos."),
+C(1,"¿Cuál de estos números está más cerca de cero?",[-a,-b,a,b+1],1,"−"+b+" está a "+b+" pasos del cero."),
+S(1,"Si A está en −"+a+" y B en +"+b+", calcula:",[
+["Distancia entre A y B",a+b,"Desde −"+a+" hasta 0 hay "+a+" pasos, más "+b+" hasta B."],
+["Opuesto de A",a,"El opuesto de −"+a+" es +"+a+"."]])
+],
+[
+N(2,"Elimina los paréntesis y calcula: −"+a+" + (−"+b+") − (−"+c+").",-a-b+c,"−"+a+" − "+b+" + "+c+" = "+pretty(-a-b+c)+"."),
+S(2,"Un juego empieza con "+a+" puntos. Pierdes "+(a+b)+" y recuperas "+c+".",[
+["Puntuación tras perder",-b,a+" − "+(a+b)+" = −"+b+"."],
+["Puntuación final",c-b,"−"+b+" + "+c+" = "+pretty(c-b)+"."]]),
+N(2,"Completa el número que falta: −"+a+" + □ = +"+b+".",a+b,"Hay que avanzar "+(a+b)+" unidades desde −"+a+"."),
+N(2,"Calcula de izquierda a derecha: "+a+" − "+(a+b)+" − (−"+d+").",d-b,""+a+" − "+(a+b)+" + "+d+" = "+pretty(d-b)+".")
+],
+[
+S(3,"Desmonta la operación: "+a+" − [−"+b+" + ("+c+" − "+d+")].",[
+["Paréntesis interior",c-d,c+" − "+d+" = "+pretty(c-d)+"."],
+["Corchete",-b+c-d,"−"+b+" + ("+pretty(c-d)+") = "+pretty(-b+c-d)+"."],
+["Resultado",a+b-c+d,a+" − ("+pretty(-b+c-d)+") = "+(a+b-c+d)+"."]]),
+N(3,"Calcula: −("+a+" − "+(a+b)+") + (−"+c+").",b-c,"Dentro del primer paréntesis: −"+b+"; al cambiar el signo queda +"+b+"."),
+C(3,"Al eliminar paréntesis en −(−"+a+" − "+b+"), ¿qué expresión queda?",["+"+a+" + "+b,"−"+a+" − "+b,"+"+a+" − "+b],0,"El menos exterior cambia ambos signos."),
+N(3,"Resuelve "+a+" − (−"+b+" − "+c+").",a+b+c,"El paréntesis es −"+(b+c)+"; restarlo equivale a sumar "+(b+c)+".")
+],
+[
+N(4,"Completa el factor que falta: (−"+a+") × □ = +"+a*b+".",-b,"Para obtener un positivo, el segundo factor también debe ser negativo."),
+S(4,"Una cadena de operaciones: (−"+(a*b)+") ÷ (−"+b+") × (−"+c+").",[
+["Primera división",a,"Dividir dos negativos da +"+a+"."],
+["Producto final",-a*c,a+" × (−"+c+") = "+pretty(-a*c)+"."]]),
+C(4,"Si una multiplicación de TRES factores negativos no incluye ceros, ¿qué signo tiene el resultado?",["Positivo","Negativo","Siempre cero"],1,"Un número impar de factores negativos da resultado negativo."),
+N(4,"Calcula (−"+(a*b)+") ÷ (+"+a+") × (−"+c+").",b*c,"−"+b+" × (−"+c+") = +"+b*c+".")
+],
+[
+S(5,"Resuelve "+a+" − "+b+" × (−"+c+") + "+d+".",[
+["Multiplicación",-b*c,b+" × (−"+c+") = "+pretty(-b*c)+"."],
+["Resultado final",a+b*c+d,a+" − ("+pretty(-b*c)+") + "+d+" = "+(a+b*c+d)+"."]]),
+N(5,"Calcula (−"+a+" + "+b+") × "+c+" − (−"+d+").",(b-a)*c+d,"Primero paréntesis y producto; restar −"+d+" suma "+d+"."),
+S(5,"Calcula "+(a*b)+" ÷ (−"+b+") + "+c+" × (−"+d+").",[
+["División",-a,"El cociente tiene signo negativo."],
+["Multiplicación",-c*d,"El producto tiene signo negativo."],
+["Suma final",-a-c*d,"Se suman dos términos negativos."]]),
+N(5,"Resuelve "+a+" − ["+b+" × ("+c+" − "+(c+e)+")].",a+b*e,"Dentro: −"+e+"; producto: −"+b*e+"; resta exterior: +"+b*e+".")
+],
+[
+N(6,"Calcula (−"+b+")³.",-b*b*b,"Exponente impar sobre base negativa: resultado negativo."),
+N(6,"Calcula (−"+b+")² − "+b+"².",0,"Ambos cuadrados valen +"+b*b+", su diferencia es cero."),
+S(6,"Reduce a una potencia y calcula "+b+"² × "+b+"³.",[
+["Exponente de la potencia equivalente",5,"2 + 3 = 5."],
+["Valor final",Math.pow(b,5),b+"⁵ = "+Math.pow(b,5)+"."]]),
+S(6,"La raíz cuadrada de "+(a*a+b)+" no es entera. Acótala.",[
+["Entero inferior",a,a+"² = "+(a*a)+"."],
+["Entero superior",a+1,(a+1)+"² = "+((a+1)*(a+1))+"."]]),
+N(6,"Calcula √"+(a*a)+" + (−"+b+")².",a+b*b,"La raíz principal es "+a+" y el cuadrado de −"+b+" es "+b*b+".")
+]
+];
+for(let topic=0;topic<7;topic++){
+const indices=id(topic);
+const extras=banks[topic];
+const replacements=shift%2===0?[0,1,2]:[1,2,3];
+for(let k=0;k<replacements.length;k++){const slot=replacements[k];if(indices[slot]!==undefined)tasks[indices[slot]]=extras[(slot+shift)%extras.length];}
+}
+return fresh;
+}
+
 const ROUNDKEY="homeschool-mates-enteros-t4-round";
 let currentRound=0;
 try{currentRound=Number(localStorage.getItem(ROUNDKEY))||1}catch(e){currentRound=1}
-if(saved.roundEdition!==2){
+const forcedRound=Number(new URLSearchParams(location.search).get("r"));
+if(Number.isInteger(forcedRound)&&forcedRound>=1&&forcedRound<=999999){currentRound=forcedRound;try{localStorage.setItem(ROUNDKEY,String(currentRound))}catch(e){}}
+if(saved.roundEdition!==3){
 if(Number.isFinite(saved.last)){saved.roundHistory=saved.roundHistory||[];saved.roundHistory.push({round:"edición anterior",grade:saved.last});}
-saved.guided={};saved.read={};saved.last=null;saved.roundEdition=2;save();
+saved.guided={};saved.read={};saved.last=null;saved.roundEdition=3;save();
 }
 function applyRound(){
-const fresh=buildFreshRound(currentRound);
+const fresh=enrichFreshRound(buildFreshRound(currentRound),currentRound);
 GUIDED=fresh.guided; TASKS=fresh.tasks;
 EXERCISE_EXAM=[];
 for(let t=0;t<7;t++)EXERCISE_EXAM.push(...TASKS.filter(q=>q.t===t).slice(0,3));
